@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: gcr.io/key-range-471306-u7/student-app:v1
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://127.0.0.1:5432/graphql_db
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: password
+        - name: CLOUD_SQL_CONNECTION_NAME
+          value: PROJECT_ID:REGION:pg-instance
+        volumeMounts:
+        - name: cloudsql
+          mountPath: /cloudsql
+      volumes:
+      - name: cloudsql
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+type: Opaque
+stringData:
+  username: appuser
+  password: StrongPassword123!
